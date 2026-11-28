@@ -53,6 +53,11 @@
           "locationWhenInUsePermission": "Allow $(PRODUCT_NAME) to use your location to fill in where your trip is."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "3ad9e85d-c70b-4208-be03-2aceb9ffb0fb"
+      }
+    }
   }
 }
