@@ -77,7 +77,7 @@ export function validateTripTitle(value) {
 export function validateLocation(value) {
   const location = normalizeText(value);
   if (!location) return "validation.locationRequired";
-  if (location.length < 2) return "validation.locationMin";
+  if (location.length < 3) return "validation.locationMin";
   if (location.length > 120) return "validation.locationMax";
   return null;
 }

@@ -286,7 +286,7 @@ const en = {
     titleMin: "Title must be at least 2 characters.",
     titleMax: "Title must be at most 100 characters.",
     locationRequired: "Location is required.",
-    locationMin: "Location must be at least 2 characters.",
+    locationMin: "Location must be at least 3 characters.",
     locationMax: "Location must be at most 120 characters.",
     dateRequired: "Choose a date.",
     categoryRequired: "Choose a category.",
