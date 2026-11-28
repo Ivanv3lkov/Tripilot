@@ -1,6 +1,6 @@
 # Tripilot
 
-> **APK download:** _link will be added here before submission._
+> **APK download (Android):** https://expo.dev/artifacts/eas/oLFhfdXRfq3Z9UZOuKW4Z32rjMFtufb8vmIOAIdNafc.apk
 
 Tripilot is a **travel journal** built with Expo and React Native. Save the trips you took or plan to take, add the attractions you saw on each trip with up to three photos each, mark favorites, and see your travel stats, all in a calm olive-green design.
 
@@ -20,12 +20,13 @@ Tripilot is a **travel journal** built with Expo and React Native. Save the trip
 - [Database schema, RLS, and Storage](docs/data-model.md)
 - [Exam checklist](docs/exam-requirements.md)
 - [Development workflow](docs/development-workflow.md)
+- [AI agent instructions](AGENTS.md) and the [GitHub Copilot instructions](.github/copilot-instructions.md)
 
 ## Setup
 
 ### Prerequisites
 - Node.js from `.nvmrc` (for example `nvm use`) and npm
-- Expo Go or an Android emulator/device
+- Expo Go, or Android Studio with an Android emulator/device for native builds (`npm run android`)
 - A Supabase project
 
 ### 1. Install dependencies
@@ -48,7 +49,7 @@ EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 Use only the **publishable** key in the app. Never commit `.env.local` or the secret/service-role key.
 
 ### 3. Set up Supabase
-The database is created by four SQL files in `supabase/migrations/`. Run them **in this order** (skip the ones you already ran):
+The database is created by four SQL files in `supabase/migrations/`. Run them **in this order**:
 
 1. `20261117000000_initial_schema.sql`: tables `trips` and `profiles`, RLS policies, the sign-up trigger, and the public Storage buckets `trip-photos` and `avatars`.
 2. `20261118000000_attractions.sql`: table `attractions` and its RLS policies.
@@ -59,7 +60,7 @@ The database is created by four SQL files in `supabase/migrations/`. Run them **
 1. Open [supabase.com/dashboard](https://supabase.com/dashboard) and create a project (or open your existing one).
 2. If the project has tables from an older version of Tripilot (`destinations`, `trip_photos`, or an old `attractions` table without `trip_id`), delete them in **Table Editor**, and delete old buckets in **Storage**. Skip this on a new project.
 3. Open **SQL Editor** → **New query**, paste the whole content of the first file, and click **Run**. Skip this file if you already ran it.
-4. Open a new query for each next file (second, then third), paste it, and click **Run**. Each run should end with "Success. No rows returned".
+4. Open a new query for each next file (second, third, then fourth), paste it, and click **Run**. Each run should end with "Success. No rows returned".
 5. Check the result:
    - **Table Editor**: `trips`, `attractions`, `attraction_photos`, and `profiles` exist, all with RLS enabled.
    - **Authentication** → **Policies**: four policies on `trips`, four on `attractions`, three on `attraction_photos`, three on `profiles`.
@@ -78,11 +79,47 @@ npx supabase db push
 
 ### 4. Run
 ```bash
-npm start          # Expo dev server
-npm run android    # open on Android
-npm run ios        # open on iOS
-npm run lint       # lint
+npm start                # Expo dev server
+npm run android          # native build and run on Android (expo run:android)
+npm run android:expogo   # open on Android in Expo Go
+npm run ios              # native build and run on iOS (expo run:ios)
+npm run ios:expogo       # open on iOS in Expo Go
+npm run web              # open in the browser
+npm run lint             # lint
 ```
+
+### 5. Build an APK (optional)
+
+Building is not required to run the project. The generated `/android` and `/ios` folders are gitignored, so build output is not committed. The Supabase values are read at build time, so set them up (step 2 for local builds, EAS environment variables for cloud builds) before you build.
+
+#### Local build
+```bash
+npx expo run:android       # same as npm run android: prebuild, build a debug APK, and install it on a device
+npx expo prebuild          # generate the native android and ios folders
+cd android
+./gradlew assembleRelease  # APK: android/app/build/outputs/apk/release/app-release.apk
+./gradlew bundleRelease    # AAB: android/app/build/outputs/bundle/release/app-release.aab
+```
+
+The generated project signs the release APK with the default debug key. It installs directly on a device, which is fine for sharing the app, but not for Google Play.
+
+#### Cloud build with EAS
+`.env.local` is gitignored, so EAS does not upload it. Store the two Supabase values as EAS environment variables instead. Each profile in `eas.json` reads the environment with the same name. The `preview` and `production` profiles build an APK (the `development` profile needs `expo-dev-client`, which this project does not use).
+
+1. See the [EAS CLI docs](https://docs.expo.dev/develop/tools/#eas-cli).
+2. Create an account at [expo.dev](https://expo.dev/).
+3. Install the EAS CLI: `npm i -g eas-cli`
+4. Log in: `eas login`
+5. Link the project: `eas build:configure` (already done: `eas.json` and the project ID in `app.json` are committed).
+6. Add the Supabase values to the `preview` and `production` environments (or push them from your file with `eas env:push --environment preview --path .env.local`):
+   ```bash
+   eas env:set --name EXPO_PUBLIC_SUPABASE_URL --value https://your-project-ref.supabase.co --visibility plaintext --environment preview --environment production
+   eas env:set --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --value your-publishable-key --visibility plaintext --environment preview --environment production
+   ```
+7. Build:
+   - `eas build --platform android --profile preview` - APK with a shareable install link (recommended for the submission)
+   - `eas build --platform android` - `production` profile (default), also an APK in this project
+8. When the build finishes, open it on [expo.dev](https://expo.dev/) and copy the APK download link to the top of this README.
 
 ---
 
@@ -181,12 +218,16 @@ npm run lint       # lint
 ### Validation Rules
 
 - Email: required, valid email format.
+- Full name (Register): required, 2–60 characters.
 - Password (Register): required, at least 8 characters, at least one letter and one number. Repeat password must match.
 - Title (trip): required, 2–100 characters.
-- Location (trip): required, 2–120 characters (filled from suggestions or GPS).
+- Location (trip): required, 3–120 characters (filled from suggestions or GPS).
 - Attraction name: required, 2–100 characters.
 - Attraction photos: at most 3 (also enforced by the database).
-- Image link (trip cover): optional, must start with `https://`.
+- Visit date (trip): required (native date picker).
+- Category (trip): required, one of 12 categories.
+- Story (trip) and attraction notes: at most 1000 characters.
+- Image link (trip cover): optional, must start with `https://`, no spaces, at most 2048 characters.
 
 Non-text inputs: native date picker, category chips, rating stars, favorite switch, camera/gallery photo picker, place suggestions, and the "Use my current location" button.
 
