@@ -1,6 +1,6 @@
 # Tripilot
 
-> **APK download (Android):** https://expo.dev/artifacts/eas/oLFhfdXRfq3Z9UZOuKW4Z32rjMFtufb8vmIOAIdNafc.apk
+> **APK download (Android):** https://expo.dev/artifacts/eas/oLFhfdXRfq3Z9UZOuKW4Z32rjMFtufb8vmIOAIdNafc.apk or https://drive.google.com/file/d/1otecZrwrX0kOzZh3EsMjdTJ4cfu6E7I9/view?usp=drive_link
 
 Tripilot is a **travel journal** built with Expo and React Native. Save the trips you took or plan to take, add the attractions you saw on each trip with up to three photos each, mark favorites, and see your travel stats, all in a calm olive-green design.
 
@@ -12,15 +12,6 @@ Tripilot is a **travel journal** built with Expo and React Native. Save the trip
 - expo-camera (in-app camera), Expo ImagePicker (gallery), expo-location (current location), and the native date picker
 - Photon (OpenStreetMap) for place-name suggestions
 - English and Bulgarian interface (own small i18n layer, choice saved with AsyncStorage)
-
-## Project documentation
-- [Product specification](docs/product-spec.md)
-- [Screens and navigation](docs/screens-and-navigation.md)
-- [Architecture](docs/architecture.md)
-- [Database schema, RLS, and Storage](docs/data-model.md)
-- [Exam checklist](docs/exam-requirements.md)
-- [Development workflow](docs/development-workflow.md)
-- [AI agent instructions](AGENTS.md) and the [GitHub Copilot instructions](.github/copilot-instructions.md)
 
 ## Setup
 
@@ -117,9 +108,8 @@ The generated project signs the release APK with the default debug key. It insta
    eas env:set --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --value your-publishable-key --visibility plaintext --environment preview --environment production
    ```
 7. Build:
-   - `eas build --platform android --profile preview` - APK with a shareable install link (recommended for the submission)
+   - `eas build --platform android --profile preview` - APK with a shareable install link
    - `eas build --platform android` - `production` profile (default), also an APK in this project
-8. When the build finishes, open it on [expo.dev](https://expo.dev/) and copy the APK download link to the top of this README.
 
 ---
 
