@@ -1,6 +1,10 @@
 # Tripilot
 
-> **APK download (Android):** https://expo.dev/artifacts/eas/oLFhfdXRfq3Z9UZOuKW4Z32rjMFtufb8vmIOAIdNafc.apk or https://drive.google.com/file/d/1otecZrwrX0kOzZh3EsMjdTJ4cfu6E7I9/view?usp=drive_link
+> **APK download (Android):**
+> - Release - [Page](https://github.com/Ivanv3lkov/Tripilot/releases/tag/v1.0.0)
+> - Release - [Download](https://github.com/Ivanv3lkov/Tripilot/releases/download/v1.0.0/application-7fb26e51-6392-4a2f-8dfa-43de9fbff429.apk)
+> - EAS Link - [Download](https://expo.dev/artifacts/eas/oLFhfdXRfq3Z9UZOuKW4Z32rjMFtufb8vmIOAIdNafc.apk)
+> - Google Drive - [Download](https://drive.google.com/file/d/1otecZrwrX0kOzZh3EsMjdTJ4cfu6E7I9/view?usp=drive_link)
 
 Tripilot is a **travel journal** built with Expo and React Native. Save the trips you took or plan to take, add the attractions you saw on each trip with up to three photos each, mark favorites, and see your travel stats, all in a calm olive-green design.
 
